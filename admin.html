@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
   <style>
     :root {
@@ -469,7 +469,6 @@
     // Default date to today
     appointmentDate.value = todayISO();
     function todayISO() {
-      // Adjust for local timezone to prevent getting "yesterday's" date at night
       const d = new Date();
       d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
       return d.toISOString().split('T')[0];
@@ -501,7 +500,12 @@
       fetchAppointments();
     }
 
-    if (isAuthed()) { showDashboard(); } else { showLogin(); }
+    // --- AUTH HANDLERS ---
+    if (isAuthed()) { 
+      showDashboard(); 
+    } else { 
+      showLogin(); 
+    }
 
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -515,6 +519,7 @@
         adminCode.select();
       }
     });
+
     adminCode.addEventListener('input', () => codeField.classList.remove('invalid'));
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -526,6 +531,7 @@
       showLogin();
     });
 
+    // --- FETCH DATA (JSONP) ---
     document.getElementById('fetchBtn').addEventListener('click', fetchAppointments);
     
     document.querySelectorAll('[data-quick]').forEach(btn => {
@@ -542,7 +548,7 @@
       });
     });
 
-    async function fetchAppointments() {
+    function fetchAppointments() {
       const date = appointmentDate.value;
       if (!date) { appointmentDate.focus(); return; }
 
@@ -551,28 +557,41 @@
       errorState.classList.add('hidden');
       statsRow.classList.add('hidden');
 
-      try {
-        // 1. Fetch ALL data (No query parameters = Fixes the CORS bug)
-        const res = await fetch(SCRIPT_URL); 
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const allRows = Array.isArray(data) ? data : [];
-        
-        // 2. Filter by the selected date locally
-        const rows = allRows.filter(app => {
-          const appDate = f(app, 'date');
-          // Ensure we are comparing simple strings (YYYY-MM-DD)
-          return String(appDate).trim() === date;
-        });
+      const callbackName = 'jsonp_' + Math.round(100000 * Math.random());
+      
+      window[callbackName] = function(data) {
+        try {
+          const allRows = Array.isArray(data) ? data : [];
+          
+          const rows = allRows.filter(app => {
+            const appDate = f(app, 'date');
+            return String(appDate).trim() === date;
+          });
 
-        // 3. Render
-        render(rows, date);
+          render(rows, date);
+          
+        } catch (err) {
+          apptList.innerHTML = '';
+          errorText.textContent = 'Error reading data from Google Sheets.';
+          errorState.classList.remove('hidden');
+        } finally {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          delete window[callbackName];
+        }
+      };
 
-      } catch (err) {
+      const script = document.createElement('script');
+      script.src = `${SCRIPT_URL}?callback=${callbackName}`;
+      
+      script.onerror = function() {
         apptList.innerHTML = '';
-        errorText.textContent = 'Please check your connection and try again. (' + err.message + ')';
+        errorText.textContent = 'Network error. Please check your connection.';
         errorState.classList.remove('hidden');
-      }
+        if (script.parentNode) script.parentNode.removeChild(script);
+        delete window[callbackName];
+      };
+      
+      document.body.appendChild(script);
     }
 
     function render(rows, date) {
@@ -583,7 +602,6 @@
         return;
       }
 
-      // Stats calculation
       const total = rows.length;
       const newCount = rows.filter(a => String(f(a, 'patientType')).toLowerCase() === 'new').length;
       const emergencyCount = rows.filter(a => String(f(a, 'department')).toLowerCase() === 'emergency').length;
@@ -593,7 +611,6 @@
       document.getElementById('statEmergency').textContent = emergencyCount;
       statsRow.classList.remove('hidden');
 
-      // Sort by time ascending
       const sorted = rows.slice().sort((a, b) => {
         return String(f(a, 'time')).localeCompare(String(f(b, 'time')));
       });
@@ -620,7 +637,6 @@
       const reason = esc(f(a, 'reason'));
       const allergies = esc(f(a, 'allergies'));
 
-      // Callouts
       const callouts = [];
       if (reason) callouts.push(`<div class="callout"><strong>Reason:</strong> ${reason}</div>`);
       if (allergies) callouts.push(`<div class="callout allergy"><strong>⚠ Allergies:</strong> ${allergies}</div>`);
@@ -720,7 +736,6 @@
       `).join('');
     }
 
-    // Helpers
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
