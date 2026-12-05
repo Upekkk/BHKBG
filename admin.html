@@ -436,7 +436,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzjhxtyBhNblzQh3Pb0fO3MvJHq591uEoQXmGu5IS8krFytahB_LvJsr7MJglLbytGAw/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzpxtn3ODpPJKQE5gdhrAmqaO_7rAicarnk9X5i6tIPIFjT4mLVDU32SJChnvSxevmikg/exec';
 
     const AUTH_KEY = 'kbh_admin_auth';
     const ADMIN_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5';
@@ -466,7 +466,6 @@
       return '';
     }
 
-    // Default date to today
     appointmentDate.value = todayISO();
     function todayISO() {
       const d = new Date();
@@ -500,12 +499,7 @@
       fetchAppointments();
     }
 
-    // --- AUTH HANDLERS ---
-    if (isAuthed()) { 
-      showDashboard(); 
-    } else { 
-      showLogin(); 
-    }
+    if (isAuthed()) { showDashboard(); } else { showLogin(); }
 
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -519,7 +513,6 @@
         adminCode.select();
       }
     });
-
     adminCode.addEventListener('input', () => codeField.classList.remove('invalid'));
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -531,7 +524,6 @@
       showLogin();
     });
 
-    // --- FETCH DATA (JSONP) ---
     document.getElementById('fetchBtn').addEventListener('click', fetchAppointments);
     
     document.querySelectorAll('[data-quick]').forEach(btn => {
@@ -557,19 +549,16 @@
       errorState.classList.add('hidden');
       statsRow.classList.add('hidden');
 
-      const callbackName = 'jsonp_' + Math.round(100000 * Math.random());
+      const callbackName = 'jsonp_admin_' + Math.round(100000 * Math.random());
       
       window[callbackName] = function(data) {
         try {
           const allRows = Array.isArray(data) ? data : [];
-          
           const rows = allRows.filter(app => {
             const appDate = f(app, 'date');
             return String(appDate).trim() === date;
           });
-
           render(rows, date);
-          
         } catch (err) {
           apptList.innerHTML = '';
           errorText.textContent = 'Error reading data from Google Sheets.';
