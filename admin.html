@@ -7,7 +7,7 @@
   <link rel="icon" href="favicon/favicon-32x32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="favicon/favicon.ico" type="image/x-icon">
   <link rel="apple-touch-icon" href="favicon/apple-icon-180x180.png">
-  <title>Admin — BH Kebithigollewa</title>
+  <title>Daily Dashboard — BH Kebithigollewa</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +40,7 @@
     }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-    input, select { font: inherit; color: inherit; }
+    input { font: inherit; color: inherit; }
     ::selection { background: var(--green); color: var(--bg); }
     .container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 32px; }
     .mono { font-family: var(--mono); font-size: .74rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
@@ -59,7 +59,7 @@
       font-size: .72rem; margin-right: 10px;
     }
 
-    /* ============ LOGIN VIEW ============ */
+    /* LOGIN */
     .login-shell {
       min-height: calc(100vh - 40px);
       display: flex; align-items: center; justify-content: center;
@@ -138,7 +138,7 @@
     }
     .login-back:hover { color: var(--green); }
 
-    /* ============ DASHBOARD VIEW ============ */
+    /* DASHBOARD */
     .dash-shell { padding: 24px 0 96px; }
     .dash-header {
       display: flex; align-items: center; justify-content: space-between;
@@ -189,15 +189,16 @@
     }
     .stat-pill {
       display: inline-flex; align-items: baseline; gap: 6px;
-      padding: 8px 16px; border-radius: 999px;
+      padding: 12px 20px; border-radius: 999px;
       background: var(--surface); border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(23,34,25,.03);
     }
     .stat-pill strong {
-      font-family: var(--serif); font-size: 1.1rem; font-weight: 500;
+      font-family: var(--serif); font-size: 1.4rem; font-weight: 500;
       color: var(--green-deep);
     }
     .stat-pill span {
-      font-family: var(--mono); font-size: .68rem;
+      font-family: var(--mono); font-size: .72rem;
       letter-spacing: .1em; text-transform: uppercase;
       color: var(--ink-muted);
     }
@@ -330,7 +331,6 @@
       100% { background-position: -200% 0; }
     }
 
-    /* RESPONSIVE */
     @media (max-width: 700px) {
       .container { padding: 0 20px; }
       .login-card { padding: 28px 24px; }
@@ -359,12 +359,12 @@
     Extended OPD hours available on Saturdays · Walk-ins welcome
   </div>
 
-  <!-- ===== LOGIN VIEW ===== -->
+  <!-- LOGIN -->
   <div class="login-shell hidden" id="loginView">
     <div class="login-card">
       <div class="login-icon"><i class="fas fa-lock"></i></div>
       <h1>Admin <em>access</em>.</h1>
-      <p class="login-sub">Sign in to manage today's appointments.</p>
+      <p class="login-sub">Sign in to view today's schedule.</p>
       <form id="loginForm">
         <div class="field" id="codeField">
           <label for="adminCode">Admin code</label>
@@ -382,7 +382,7 @@
     </div>
   </div>
 
-  <!-- ===== DASHBOARD VIEW ===== -->
+  <!-- DASHBOARD -->
   <div class="hidden" id="dashboardView">
     <div class="container dash-shell">
       <div class="dash-header">
@@ -394,8 +394,8 @@
       </div>
 
       <div class="dash-titles" style="margin-bottom:24px;">
-        <h1>Manage <em>appointments</em>.</h1>
-        <p>Pick a date to view that day's bookings.</p>
+        <h1>Daily <em>Dashboard</em>.</h1>
+        <p>Today's schedule at a glance.</p>
       </div>
 
       <div class="filter-bar">
@@ -404,26 +404,26 @@
           <input type="date" id="appointmentDate">
         </div>
         <div class="quick">
-          <button type="button" data-quick="today">Today</button>
+          <button type="button" data-quick="today" class="active">Today</button>
           <button type="button" data-quick="tomorrow">Tomorrow</button>
         </div>
         <button class="btn-primary" id="fetchBtn" style="width:auto; padding:14px 24px;">
-          Get appointments <i class="fas fa-arrow-right"></i>
+          Refresh <i class="fas fa-rotate"></i>
         </button>
       </div>
 
       <div class="stats-row hidden" id="statsRow">
-        <div class="stat-pill"><strong id="statTotal">0</strong><span>total</span></div>
+        <div class="stat-pill"><strong id="statTotal">0</strong><span>total appointments</span></div>
         <div class="stat-pill"><strong id="statNew">0</strong><span>new patients</span></div>
-        <div class="stat-pill"><strong id="statEmergency">0</strong><span>emergency</span></div>
+        <div class="stat-pill"><strong id="statEmergency">0</strong><span>emergencies</span></div>
       </div>
 
       <div class="appt-list" id="apptList"></div>
 
       <div class="state hidden" id="emptyState">
-        <div class="icon"><i class="fas fa-calendar-xmark"></i></div>
-        <h3>No appointments</h3>
-        <p id="emptyText">Nothing booked for this date.</p>
+        <div class="icon"><i class="fas fa-mug-hot"></i></div>
+        <h3>No appointments today</h3>
+        <p id="emptyText">The schedule is clear for this date.</p>
       </div>
 
       <div class="state error hidden" id="errorState">
@@ -436,12 +436,10 @@
   </div>
 
   <script>
-    // The admin Apps Script URL
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzjhxtyBhNblzQh3Pb0fO3MvJHq591uEoQXmGu5IS8krFytahB_LvJsr7MJglLbytGAw/exec';
 
-    // Auth configuration
     const AUTH_KEY = 'kbh_admin_auth';
-    const ADMIN_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5'; // SHA-256 of "12345"
+    const ADMIN_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5';
 
     const loginView = document.getElementById('loginView');
     const dashboardView = document.getElementById('dashboardView');
@@ -457,7 +455,6 @@
     const errorState = document.getElementById('errorState');
     const errorText = document.getElementById('errorText');
 
-    // Case-insensitive field reader for the spreadsheet data
     function f(obj, ...names) {
       for (const name of names) {
         const key = Object.keys(obj || {}).find(k => k.toLowerCase() === name.toLowerCase());
@@ -472,19 +469,15 @@
     // Default date to today
     appointmentDate.value = todayISO();
     function todayISO() {
-      return new Date().toISOString().split('T')[0];
+      // Adjust for local timezone to prevent getting "yesterday's" date at night
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().split('T')[0];
     }
 
-    // ── Auth Helpers ──
-    function isAuthed() {
-      return sessionStorage.getItem(AUTH_KEY) === ADMIN_HASH;
-    }
-    function setAuthed() {
-      sessionStorage.setItem(AUTH_KEY, ADMIN_HASH);
-    }
-    function clearAuth() {
-      sessionStorage.removeItem(AUTH_KEY);
-    }
+    function isAuthed() { return sessionStorage.getItem(AUTH_KEY) === ADMIN_HASH; }
+    function setAuthed() { sessionStorage.setItem(AUTH_KEY, ADMIN_HASH); }
+    function clearAuth() { sessionStorage.removeItem(AUTH_KEY); }
 
     async function verifyCode(input) {
       if (!input) return false;
@@ -494,7 +487,6 @@
       return hash === ADMIN_HASH;
     }
 
-    // ── View Switching ──
     function showLogin() {
       dashboardView.classList.add('hidden');
       loginView.classList.remove('hidden');
@@ -509,14 +501,8 @@
       fetchAppointments();
     }
 
-    // Check auth on load
-    if (isAuthed()) {
-      showDashboard();
-    } else {
-      showLogin();
-    }
+    if (isAuthed()) { showDashboard(); } else { showLogin(); }
 
-    // ── Login Handlers ──
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const ok = await verifyCode(adminCode.value);
@@ -540,7 +526,6 @@
       showLogin();
     });
 
-    // ── Data Fetching ──
     document.getElementById('fetchBtn').addEventListener('click', fetchAppointments);
     
     document.querySelectorAll('[data-quick]').forEach(btn => {
@@ -548,7 +533,9 @@
         const offset = btn.dataset.quick === 'tomorrow' ? 1 : 0;
         const d = new Date();
         d.setDate(d.getDate() + offset);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
         appointmentDate.value = d.toISOString().split('T')[0];
+        
         document.querySelectorAll('[data-quick]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         fetchAppointments();
@@ -565,11 +552,22 @@
       statsRow.classList.add('hidden');
 
       try {
-        const res = await fetch(`${SCRIPT_URL}?date=${encodeURIComponent(date)}`);
+        // 1. Fetch ALL data (No query parameters = Fixes the CORS bug)
+        const res = await fetch(SCRIPT_URL); 
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const rows = Array.isArray(data) ? data : [];
+        const allRows = Array.isArray(data) ? data : [];
+        
+        // 2. Filter by the selected date locally
+        const rows = allRows.filter(app => {
+          const appDate = f(app, 'date');
+          // Ensure we are comparing simple strings (YYYY-MM-DD)
+          return String(appDate).trim() === date;
+        });
+
+        // 3. Render
         render(rows, date);
+
       } catch (err) {
         apptList.innerHTML = '';
         errorText.textContent = 'Please check your connection and try again. (' + err.message + ')';
@@ -580,12 +578,12 @@
     function render(rows, date) {
       if (rows.length === 0) {
         apptList.innerHTML = '';
-        emptyText.textContent = 'Nothing booked for ' + fmtDate(date) + '.';
+        emptyText.textContent = 'The schedule is clear for ' + fmtDate(date) + '.';
         emptyState.classList.remove('hidden');
         return;
       }
 
-      // Stats
+      // Stats calculation
       const total = rows.length;
       const newCount = rows.filter(a => String(f(a, 'patientType')).toLowerCase() === 'new').length;
       const emergencyCount = rows.filter(a => String(f(a, 'department')).toLowerCase() === 'emergency').length;
@@ -722,7 +720,7 @@
       `).join('');
     }
 
-    // ── Helpers ──
+    // Helpers
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
