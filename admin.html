@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="favicon/favicon-16x16.png" sizes="16x16" type="image/png">
+  <link rel="icon" href="favicon/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="favicon/favicon.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="favicon/apple-icon-180x180.png">
+  <title>Admin — BH Kebithigollewa</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg: #f4f7ee; --bg-soft: #e6efdb; --bg-softer: #eef4e8;
+      --surface: #fbfcf8;
+      --ink: #172219; --ink-soft: #485549; --ink-muted: #7e8a7e;
+      --line: #d8e2cb; --line-soft: #e6eddb;
+      --green: #2d6a3e; --green-deep: #1a3f25; --green-mid: #4f8b5f;
+      --green-light: #b8d8b8; --green-soft: #dcecd4; --green-pale: #eaf3e5;
+      --red-soft: #fbe3dc; --red-deep: #a63a1d; --red-warm: #c04a28;
+      --serif: 'Fraunces', 'Georgia', serif;
+      --sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans); background: var(--bg); color: var(--ink);
+      font-size: 17px; line-height: 1.6;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 100% -10%, rgba(45,106,62,.06), transparent 60%),
+        radial-gradient(700px 400px at 0% 100%, rgba(45,106,62,.05), transparent 60%),
+        var(--bg);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input, select { font: inherit; color: inherit; }
+    ::selection { background: var(--green); color: var(--bg); }
+    .container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+    .mono { font-family: var(--mono); font-size: .74rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+    .hidden { display: none !important; }
+
+    /* ANNOUNCE */
+    .announce {
+      background: var(--green-deep); color: var(--green-pale);
+      padding: 10px 0; text-align: center;
+      font-size: .82rem; font-family: var(--mono);
+      letter-spacing: .06em; font-weight: 400;
+    }
+    .announce strong {
+      color: #d4e8c4; font-weight: 500;
+      letter-spacing: .1em; text-transform: uppercase;
+      font-size: .72rem; margin-right: 10px;
+    }
+
+    /* ============ LOGIN VIEW ============ */
+    .login-shell {
+      min-height: calc(100vh - 40px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 20px;
+    }
+    .login-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 28px; padding: 40px;
+      max-width: 440px; width: 100%;
+      box-shadow: 0 1px 2px rgba(23,34,25,.03), 0 12px 40px rgba(45,106,62,.06);
+    }
+    .login-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--green-soft); color: var(--green-deep);
+      display: grid; place-items: center; font-size: 1.3rem;
+      margin-bottom: 24px;
+    }
+    .login-card h1 {
+      font-family: var(--serif); font-weight: 500;
+      font-size: 1.85rem; letter-spacing: -.025em;
+      line-height: 1.1; margin-bottom: 8px;
+    }
+    .login-card h1 em { font-style: italic; color: var(--green); font-weight: 400; }
+    .login-sub { color: var(--ink-soft); font-size: .98rem; line-height: 1.55; margin-bottom: 28px; }
+    
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label { font-size: .92rem; font-weight: 600; color: var(--ink); }
+    .field input {
+      width: 100%; padding: 14px 16px;
+      border: 1.5px solid var(--line); border-radius: 12px;
+      background: var(--surface); color: var(--ink); font-size: 1rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field input:focus {
+      outline: none; border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(45,106,62,.12);
+    }
+    .field.invalid input { border-color: var(--red-warm); }
+    .field.invalid input:focus { box-shadow: 0 0 0 4px rgba(192,74,40,.12); }
+    .field .error { display: none; font-size: .82rem; color: var(--red-warm); line-height: 1.4; }
+    .field.invalid .error { display: block; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 15px 26px; border-radius: 999px;
+      background: var(--green); color: var(--surface);
+      font-size: .98rem; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(45,106,62,.2);
+      transition: all .2s ease; width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--green-deep); transform: translateY(-2px); }
+    .btn-primary i { font-size: .82rem; }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px;
+      background: var(--surface); border: 1.5px solid var(--line);
+      color: var(--ink); font-weight: 600; font-size: .88rem;
+      transition: background .2s, border-color .2s;
+    }
+    .btn-ghost:hover { background: var(--green-pale); border-color: var(--green-light); }
+    .btn-ghost i { font-size: .82rem; }
+
+    .login-note {
+      margin-top: 20px; padding: 14px 16px;
+      background: #fef9e7; border: 1px solid #fde68a;
+      border-radius: 12px;
+      font-size: .82rem; color: #92400e; line-height: 1.5;
+    }
+    .login-back {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: .72rem;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--ink-muted); font-weight: 500;
+      margin-top: 24px; transition: color .2s;
+    }
+    .login-back:hover { color: var(--green); }
+
+    /* ============ DASHBOARD VIEW ============ */
+    .dash-shell { padding: 24px 0 96px; }
+    .dash-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 32px;
+    }
+    .dash-brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--green); color: var(--surface);
+      display: grid; place-items: center;
+      font-family: var(--serif); font-size: 1.15rem; font-weight: 500;
+    }
+    .brand-name {
+      font-family: var(--serif); font-size: 1.35rem;
+      letter-spacing: -.02em; font-weight: 500; line-height: 1; white-space: nowrap;
+    }
+    .brand-name em { font-style: italic; color: var(--green); }
+
+    .dash-titles h1 {
+      font-family: var(--serif); font-weight: 500;
+      font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+      letter-spacing: -.025em; line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .dash-titles h1 em { font-style: italic; color: var(--green); font-weight: 400; }
+    .dash-titles p { color: var(--ink-soft); font-size: .98rem; }
+
+    .filter-bar {
+      display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px; padding: 20px;
+      margin-bottom: 24px;
+    }
+    .filter-bar .field { flex: 1; min-width: 200px; }
+    .filter-bar .quick { display: flex; gap: 6px; }
+    .filter-bar .quick button {
+      padding: 10px 16px; border-radius: 999px;
+      background: var(--bg-soft); color: var(--ink-soft);
+      font-size: .84rem; font-weight: 600;
+      transition: background .2s, color .2s;
+    }
+    .filter-bar .quick button:hover { background: var(--green-soft); color: var(--green-deep); }
+    .filter-bar .quick button.active { background: var(--green); color: var(--surface); }
+
+    .stats-row {
+      display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .stat-pill {
+      display: inline-flex; align-items: baseline; gap: 6px;
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line);
+    }
+    .stat-pill strong {
+      font-family: var(--serif); font-size: 1.1rem; font-weight: 500;
+      color: var(--green-deep);
+    }
+    .stat-pill span {
+      font-family: var(--mono); font-size: .68rem;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* APPT CARDS */
+    .appt-list { display: flex; flex-direction: column; gap: 12px; }
+    .appt-card {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 20px; overflow: hidden;
+    }
+    .appt-card summary {
+      list-style: none; cursor: pointer;
+      padding: 20px 24px;
+      display: grid; grid-template-columns: 1fr auto auto;
+      gap: 16px; align-items: center;
+    }
+    .appt-card summary::-webkit-details-marker { display: none; }
+    .appt-card[open] summary { background: var(--green-pale); border-bottom: 1px solid var(--line-soft); }
+
+    .appt-main h3 {
+      font-family: var(--serif); font-weight: 500;
+      font-size: 1.25rem; letter-spacing: -.02em;
+      line-height: 1.2; margin-bottom: 6px;
+    }
+    .appt-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px;
+      font-family: var(--mono); font-size: .62rem;
+      letter-spacing: .08em; text-transform: uppercase;
+      font-weight: 500;
+    }
+    .badge.dept { background: var(--green-soft); color: var(--green-deep); }
+    .badge.type { background: var(--bg-soft); color: var(--ink-soft); }
+    .badge.emergency { background: var(--red-soft); color: var(--red-deep); }
+    .badge.returning { background: #fef3c7; color: #92400e; }
+
+    .appt-when { text-align: right; white-space: nowrap; }
+    .appt-when .time {
+      font-family: var(--serif); font-size: 1.15rem;
+      font-weight: 500; letter-spacing: -.01em;
+      display: block; line-height: 1.2;
+      color: var(--green-deep);
+    }
+    .appt-when .date {
+      font-family: var(--mono); font-size: .72rem;
+      color: var(--ink-muted); letter-spacing: .04em;
+      display: block; margin-top: 2px;
+    }
+    .appt-toggle {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--line);
+      display: grid; place-items: center;
+      color: var(--ink-soft); font-size: .72rem;
+      transition: transform .2s, background .2s, color .2s;
+      flex-shrink: 0;
+    }
+    .appt-card[open] .appt-toggle { transform: rotate(180deg); background: var(--green); color: var(--surface); border-color: var(--green); }
+
+    .appt-details { padding: 0 24px 24px; }
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px; padding-top: 18px;
+    }
+    .detail-group h4 {
+      font-family: var(--mono); font-size: .66rem;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--green-mid); font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .detail-group dl { display: flex; flex-direction: column; gap: 8px; }
+    .detail-group .row { display: flex; flex-direction: column; gap: 2px; }
+    .detail-group dt {
+      font-size: .74rem; font-weight: 500;
+      color: var(--ink-muted); letter-spacing: .02em;
+    }
+    .detail-group dd {
+      font-size: .9rem; line-height: 1.5;
+      color: var(--ink); word-break: break-word;
+    }
+    .detail-group dd a { color: var(--green-deep); text-decoration: underline; text-underline-offset: 2px; }
+    .detail-group dd a:hover { color: var(--green); }
+
+    .callout {
+      margin-top: 16px; padding: 14px 18px;
+      background: var(--green-pale);
+      border: 1px solid var(--green-light);
+      border-radius: 12px;
+      font-size: .9rem; line-height: 1.5;
+      color: var(--green-deep);
+    }
+    .callout.allergy { background: #fdf3ef; border-color: #fbe3dc; color: var(--red-deep); }
+    .callout strong { font-weight: 700; }
+
+    /* STATES */
+    .state {
+      padding: 56px 24px; text-align: center;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; color: var(--ink-soft);
+    }
+    .state .icon {
+      width: 60px; height: 60px; border-radius: 50%;
+      display: grid; place-items: center; margin: 0 auto 16px;
+      background: var(--green-pale); color: var(--green-mid);
+      font-size: 1.4rem;
+    }
+    .state.error .icon { background: var(--red-soft); color: var(--red-deep); }
+    .state h3 {
+      font-family: var(--serif); font-weight: 500;
+      font-size: 1.25rem; letter-spacing: -.02em;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .state p { font-size: .92rem; max-width: 380px; margin: 0 auto 18px; }
+
+    .skeleton-card {
+      background: var(--surface); border: 1.5px solid var(--line);
+      border-radius: 20px; padding: 20px 24px;
+      display: grid; grid-template-columns: 1fr auto auto;
+      gap: 16px; align-items: center;
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #eef2e8 25%, #f8faf3 50%, #eef2e8 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px; height: 14px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      .container { padding: 0 20px; }
+      .login-card { padding: 28px 24px; }
+      .dash-header { flex-direction: column; align-items: flex-start; }
+      .appt-card summary {
+        grid-template-columns: 1fr auto;
+        gap: 10px; padding: 16px 18px;
+      }
+      .appt-when { grid-column: 1; text-align: left; margin-top: 4px; }
+      .appt-when .time { font-size: 1rem; display: inline; }
+      .appt-when .date { display: inline; margin-left: 6px; }
+      .appt-toggle { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+      .appt-details { padding: 0 18px 20px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .filter-bar .quick { justify-content: stretch; }
+      .filter-bar .quick button { flex: 1; }
+      .announce { font-size: .72rem; padding: 8px 12px; }
+      .announce strong { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="announce">
+    <strong>Notice</strong>
+    Extended OPD hours available on Saturdays · Walk-ins welcome
+  </div>
+
+  <!-- ===== LOGIN VIEW ===== -->
+  <div class="login-shell hidden" id="loginView">
+    <div class="login-card">
+      <div class="login-icon"><i class="fas fa-lock"></i></div>
+      <h1>Admin <em>access</em>.</h1>
+      <p class="login-sub">Sign in to manage today's appointments.</p>
+      <form id="loginForm">
+        <div class="field" id="codeField">
+          <label for="adminCode">Admin code</label>
+          <input type="password" id="adminCode" autocomplete="current-password" placeholder="Enter code">
+          <div class="error" id="codeError">Incorrect code. Try again.</div>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top:20px;">
+          Sign in <i class="fas fa-arrow-right"></i>
+        </button>
+      </form>
+      <div class="login-note">
+        <strong>Note:</strong> this check runs in the browser. It hides the data from casual visitors but isn't bulletproof. 
+      </div>
+      <a href="index.html" class="login-back"><i class="fas fa-arrow-left"></i> Back to home</a>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD VIEW ===== -->
+  <div class="hidden" id="dashboardView">
+    <div class="container dash-shell">
+      <div class="dash-header">
+        <a href="index.html" class="dash-brand">
+          <span class="brand-mark">K</span>
+          <span class="brand-name">Kebithigollewa<em>.</em></span>
+        </a>
+        <button class="btn-ghost" id="logoutBtn"><i class="fas fa-arrow-right-from-bracket"></i> Sign out</button>
+      </div>
+
+      <div class="dash-titles" style="margin-bottom:24px;">
+        <h1>Manage <em>appointments</em>.</h1>
+        <p>Pick a date to view that day's bookings.</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="field">
+          <label for="appointmentDate">Date</label>
+          <input type="date" id="appointmentDate">
+        </div>
+        <div class="quick">
+          <button type="button" data-quick="today">Today</button>
+          <button type="button" data-quick="tomorrow">Tomorrow</button>
+        </div>
+        <button class="btn-primary" id="fetchBtn" style="width:auto; padding:14px 24px;">
+          Get appointments <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <div class="stats-row hidden" id="statsRow">
+        <div class="stat-pill"><strong id="statTotal">0</strong><span>total</span></div>
+        <div class="stat-pill"><strong id="statNew">0</strong><span>new patients</span></div>
+        <div class="stat-pill"><strong id="statEmergency">0</strong><span>emergency</span></div>
+      </div>
+
+      <div class="appt-list" id="apptList"></div>
+
+      <div class="state hidden" id="emptyState">
+        <div class="icon"><i class="fas fa-calendar-xmark"></i></div>
+        <h3>No appointments</h3>
+        <p id="emptyText">Nothing booked for this date.</p>
+      </div>
+
+      <div class="state error hidden" id="errorState">
+        <div class="icon"><i class="fas fa-triangle-exclamation"></i></div>
+        <h3>Couldn't load appointments</h3>
+        <p id="errorText">Please check your connection and try again.</p>
+        <button class="btn-ghost" onclick="fetchAppointments()"><i class="fas fa-rotate"></i> Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // The admin Apps Script URL
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvumtxfMbBwbJNUqkGSwtkdBdAjuQFYubyamFerqJBlj6CkwqZlE8mFH7F_kric684VA/exec';
+
+    // Auth configuration
+    const AUTH_KEY = 'kbh_admin_auth';
+    const ADMIN_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5'; // SHA-256 of "12345"
+
+    const loginView = document.getElementById('loginView');
+    const dashboardView = document.getElementById('dashboardView');
+    const loginForm = document.getElementById('loginForm');
+    const codeField = document.getElementById('codeField');
+    const adminCode = document.getElementById('adminCode');
+    
+    const appointmentDate = document.getElementById('appointmentDate');
+    const apptList = document.getElementById('apptList');
+    const statsRow = document.getElementById('statsRow');
+    const emptyState = document.getElementById('emptyState');
+    const emptyText = document.getElementById('emptyText');
+    const errorState = document.getElementById('errorState');
+    const errorText = document.getElementById('errorText');
+
+    // Case-insensitive field reader for the spreadsheet data
+    function f(obj, ...names) {
+      for (const name of names) {
+        const key = Object.keys(obj || {}).find(k => k.toLowerCase() === name.toLowerCase());
+        if (key !== undefined) {
+          const v = obj[key];
+          if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+        }
+      }
+      return '';
+    }
+
+    // Default date to today
+    appointmentDate.value = todayISO();
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    // ── Auth Helpers ──
+    function isAuthed() {
+      return sessionStorage.getItem(AUTH_KEY) === ADMIN_HASH;
+    }
+    function setAuthed() {
+      sessionStorage.setItem(AUTH_KEY, ADMIN_HASH);
+    }
+    function clearAuth() {
+      sessionStorage.removeItem(AUTH_KEY);
+    }
+
+    async function verifyCode(input) {
+      if (!input) return false;
+      if (!window.crypto?.subtle) return input === '12345';
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+      const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      return hash === ADMIN_HASH;
+    }
+
+    // ── View Switching ──
+    function showLogin() {
+      dashboardView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      adminCode.value = '';
+      codeField.classList.remove('invalid');
+      adminCode.focus();
+    }
+
+    function showDashboard() {
+      loginView.classList.add('hidden');
+      dashboardView.classList.remove('hidden');
+      fetchAppointments();
+    }
+
+    // Check auth on load
+    if (isAuthed()) {
+      showDashboard();
+    } else {
+      showLogin();
+    }
+
+    // ── Login Handlers ──
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = await verifyCode(adminCode.value);
+      if (ok) {
+        setAuthed();
+        showDashboard();
+      } else {
+        codeField.classList.add('invalid');
+        adminCode.focus();
+        adminCode.select();
+      }
+    });
+    adminCode.addEventListener('input', () => codeField.classList.remove('invalid'));
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      clearAuth();
+      apptList.innerHTML = '';
+      statsRow.classList.add('hidden');
+      emptyState.classList.add('hidden');
+      errorState.classList.add('hidden');
+      showLogin();
+    });
+
+    // ── Data Fetching ──
+    document.getElementById('fetchBtn').addEventListener('click', fetchAppointments);
+    
+    document.querySelectorAll('[data-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const offset = btn.dataset.quick === 'tomorrow' ? 1 : 0;
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        appointmentDate.value = d.toISOString().split('T')[0];
+        document.querySelectorAll('[data-quick]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        fetchAppointments();
+      });
+    });
+
+    async function fetchAppointments() {
+      const date = appointmentDate.value;
+      if (!date) { appointmentDate.focus(); return; }
+
+      showSkeleton();
+      emptyState.classList.add('hidden');
+      errorState.classList.add('hidden');
+      statsRow.classList.add('hidden');
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?date=${encodeURIComponent(date)}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : [];
+        render(rows, date);
+      } catch (err) {
+        apptList.innerHTML = '';
+        errorText.textContent = 'Please check your connection and try again. (' + err.message + ')';
+        errorState.classList.remove('hidden');
+      }
+    }
+
+    function render(rows, date) {
+      if (rows.length === 0) {
+        apptList.innerHTML = '';
+        emptyText.textContent = 'Nothing booked for ' + fmtDate(date) + '.';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      // Stats
+      const total = rows.length;
+      const newCount = rows.filter(a => String(f(a, 'patientType')).toLowerCase() === 'new').length;
+      const emergencyCount = rows.filter(a => String(f(a, 'department')).toLowerCase() === 'emergency').length;
+      
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statNew').textContent = newCount;
+      document.getElementById('statEmergency').textContent = emergencyCount;
+      statsRow.classList.remove('hidden');
+
+      // Sort by time ascending
+      const sorted = rows.slice().sort((a, b) => {
+        return String(f(a, 'time')).localeCompare(String(f(b, 'time')));
+      });
+
+      apptList.innerHTML = sorted.map(cardHtml).join('');
+    }
+
+    function cardHtml(a) {
+      const name = esc(f(a, 'name')) || 'Unnamed';
+      const dept = String(f(a, 'department') || '');
+      const deptRaw = dept.toLowerCase();
+      const patientType = String(f(a, 'patientType') || '').toLowerCase();
+      const time = fmtTime(f(a, 'time')) || '—';
+      const date = fmtDate(f(a, 'date'));
+
+      const deptBadge = dept
+        ? `<span class="badge ${deptRaw === 'emergency' ? 'emergency' : 'dept'}">${esc(dept)}</span>` : '';
+      const typeBadge = patientType === 'new'
+        ? `<span class="badge type">New patient</span>`
+        : patientType === 'returning'
+        ? `<span class="badge returning">Returning</span>`
+        : '';
+
+      const reason = esc(f(a, 'reason'));
+      const allergies = esc(f(a, 'allergies'));
+
+      // Callouts
+      const callouts = [];
+      if (reason) callouts.push(`<div class="callout"><strong>Reason:</strong> ${reason}</div>`);
+      if (allergies) callouts.push(`<div class="callout allergy"><strong>⚠ Allergies:</strong> ${allergies}</div>`);
+
+      return `
+        <details class="appt-card" open>
+          <summary>
+            <div class="appt-main">
+              <h3>${name}</h3>
+              <div class="appt-meta">
+                ${deptBadge}
+                ${typeBadge}
+              </div>
+            </div>
+            <div class="appt-when">
+              <span class="time">${time}</span>
+              <span class="date">${date || ''}</span>
+            </div>
+            <span class="appt-toggle"><i class="fas fa-chevron-down"></i></span>
+          </summary>
+          <div class="appt-details">
+            <div class="details-grid">${detailsHtml(a)}</div>
+            ${callouts.join('')}
+          </div>
+        </details>
+      `;
+    }
+
+    function detailsHtml(a) {
+      const groups = [
+        {
+          title: 'Contact',
+          items: [
+            ['Phone', linkPhone(f(a, 'phone'))],
+            ['Email', linkEmail(f(a, 'email'))],
+            ['Preferred contact', cap(f(a, 'contactMethod'))],
+            ['Language', cap(f(a, 'language'))]
+          ]
+        },
+        {
+          title: 'Identity',
+          items: [
+            ['Date of birth', fmtDate(f(a, 'dob'))],
+            ['Gender', cap(f(a, 'gender'))],
+            ['NIC / Passport', esc(f(a, 'nic'))]
+          ]
+        },
+        {
+          title: 'Medical',
+          items: [
+            ['Current medications', esc(f(a, 'medications'))],
+            ['Additional notes', esc(f(a, 'message'))]
+          ]
+        },
+        {
+          title: 'Emergency contact',
+          items: [
+            ['Name', esc(f(a, 'emergencyName'))],
+            ['Phone', linkPhone(f(a, 'emergencyPhone'))]
+          ]
+        },
+        {
+          title: 'Submitted',
+          items: [
+            ['When', fmtTimestamp(f(a, 'timestamp'))]
+          ]
+        }
+      ];
+
+      return groups.map(g => {
+        const populated = g.items.filter(([, v]) => v && String(v).trim());
+        if (populated.length === 0) return '';
+        return `
+          <div class="detail-group">
+            <h4>${g.title}</h4>
+            <dl>${populated.map(([k, v]) => `
+              <div class="row"><dt>${k}</dt><dd>${v}</dd></div>
+            `).join('')}</dl>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showSkeleton() {
+      apptList.innerHTML = Array.from({ length: 3 }).map(() => `
+        <div class="skeleton-card">
+          <div>
+            <div class="skeleton" style="width:40%;height:18px;margin-bottom:10px;"></div>
+            <div class="skeleton" style="width:55%;height:11px;"></div>
+          </div>
+          <div>
+            <div class="skeleton" style="width:60px;height:14px;margin-bottom:6px;"></div>
+            <div class="skeleton" style="width:50px;height:11px;"></div>
+          </div>
+          <div class="skeleton" style="width:32px;height:32px;border-radius:50%;"></div>
+        </div>
+      `).join('');
+    }
+
+    // ── Helpers ──
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+    function cap(s) {
+      if (!s) return '';
+      return String(s).charAt(0).toUpperCase() + String(s).slice(1).replace(/-/g, ' ');
+    }
+    function linkPhone(v) {
+      if (!v) return '';
+      const raw = String(v);
+      return `<a href="tel:${esc(raw.replace(/[^\d+]/g, ''))}">${esc(raw)}</a>`;
+    }
+    function linkEmail(v) {
+      if (!v) return '';
+      return `<a href="mailto:${esc(v)}">${esc(v)}</a>`;
+    }
+    function fmtDate(input) {
+      if (!input) return '';
+      const d = new Date(input);
+      if (isNaN(d)) return esc(input);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    function fmtTime(input) {
+      if (!input) return '';
+      const s = String(input);
+      const m = s.match(/^(\d{1,2}):(\d{2})/);
+      if (m && s.length <= 8) {
+        let h = +m[1], min = m[2];
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = ((h + 11) % 12) + 1;
+        return `${h}:${min} ${ampm}`;
+      }
+      const d = new Date(input);
+      if (isNaN(d)) return esc(input);
+      return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+    function fmtTimestamp(input) {
+      if (!input) return '';
+      const d = new Date(input);
+      if (isNaN(d)) return esc(input);
+      return d.toLocaleString('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+  </script>
+</body>
+</html>
