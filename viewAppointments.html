@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
   <style>
     :root {
@@ -534,9 +534,8 @@
   </footer>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzjhxtyBhNblzQh3Pb0fO3MvJHq591uEoQXmGu5IS8krFytahB_LvJsr7MJglLbytGAw/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzpxtn3ODpPJKQE5gdhrAmqaO_7rAicarnk9X5i6tIPIFjT4mLVDU32SJChnvSxevmikg/exec';
 
-    // ── Auth (same hash and session key as admin.html) ──
     const AUTH_KEY = 'kbh_admin_auth';
     const ADMIN_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5'; // SHA-256 of "12345"
 
@@ -556,7 +555,6 @@
     let allAppointments = [];
     let loadedOnce = false;
 
-    // ── Session helpers ──
     function isAuthed() {
       return sessionStorage.getItem(AUTH_KEY) === ADMIN_HASH;
     }
@@ -575,7 +573,6 @@
       return hash === ADMIN_HASH;
     }
 
-    // ── View switching ──
     function showLogin() {
       dashboardView.classList.add('hidden');
       loginView.classList.remove('hidden');
@@ -593,7 +590,6 @@
       }
     }
 
-    // ── Login handlers ──
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const ok = await verifyCode(adminCode.value);
@@ -617,14 +613,12 @@
       showLogin();
     });
 
-    // ── Boot ──
     if (isAuthed()) {
       showDashboard();
     } else {
       showLogin();
     }
 
-    // ── Data ──
     function f(obj, ...names) {
       for (const name of names) {
         const key = Object.keys(obj || {}).find(k => k.toLowerCase() === name.toLowerCase());
@@ -652,25 +646,45 @@
       ].join(' ').toLowerCase();
     }
 
-    async function loadAppointments() {
+    // --- JSONP FETCH (Bypasses all CORS errors) ---
+    function loadAppointments() {
       showSkeleton();
       emptyState.classList.add('hidden');
       errorState.classList.add('hidden');
       apptList.classList.remove('hidden');
 
-      try {
-        const res = await fetch(SCRIPT_URL);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        allAppointments = Array.isArray(data) ? data : [];
-        render(allAppointments);
-      } catch (err) {
+      const callbackName = 'jsonp_view_' + Math.round(100000 * Math.random());
+
+      window[callbackName] = function(data) {
+        try {
+          allAppointments = Array.isArray(data) ? data : [];
+          render(allAppointments);
+        } catch (err) {
+          apptList.innerHTML = '';
+          apptList.classList.add('hidden');
+          errorText.textContent = 'Error parsing data from Google Sheets.';
+          errorState.classList.remove('hidden');
+          countEl.textContent = '0';
+        } finally {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          delete window[callbackName];
+        }
+      };
+
+      const script = document.createElement('script');
+      script.src = `${SCRIPT_URL}?callback=${callbackName}`;
+
+      script.onerror = function() {
         apptList.innerHTML = '';
         apptList.classList.add('hidden');
-        errorText.textContent = 'Please check your connection and try again. (' + err.message + ')';
+        errorText.textContent = 'Network error. Please check your connection.';
         errorState.classList.remove('hidden');
         countEl.textContent = '0';
-      }
+        if (script.parentNode) script.parentNode.removeChild(script);
+        delete window[callbackName];
+      };
+
+      document.body.appendChild(script);
     }
 
     function render(rows) {
