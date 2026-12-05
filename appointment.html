@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
   <script>document.documentElement.classList.add('js');</script>
 
@@ -731,7 +731,7 @@
   </footer>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzjhxtyBhNblzQh3Pb0fO3MvJHq591uEoQXmGu5IS8krFytahB_LvJsr7MJglLbytGAw/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzpxtn3ODpPJKQE5gdhrAmqaO_7rAicarnk9X5i6tIPIFjT4mLVDU32SJChnvSxevmikg/exec';
 
     const form = document.getElementById('appointmentForm');
     const submitBtn = document.getElementById('submitBtn');
@@ -752,9 +752,6 @@
       setLoading(true);
 
       try {
-        // Apps Script responds with a CORS-blocked redirect, so we use no-cors.
-        // The response body is opaque — success is assumed once the request
-        // resolves, network failures reject.
         await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
